@@ -9,6 +9,14 @@ project:
   top_module: "tt_um_tbk9119_proto_emu"
   source_files:
     - "project.v"
+    - "clk_div.v"
+    - "decoder.v"
+    - "proto_core.v"
+    - "fifo.v"
+    - "crc_engine.v"
+    - "bit_stuffer.v"
+    - "instr_mem.v"
+    - "host_spi.v"
 
 pinout:
   # Inputs (Host SPI bridge + run control)
