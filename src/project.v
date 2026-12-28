@@ -47,6 +47,7 @@ module tt_um_tbk9119_proto_emu (
     wire [15:0] crc_out;
     wire        crc_ok;
     wire        stuff_stall, stuff_bit, destuff_drop, stuff_err;
+    wire out_stuff_active = stuff_stall && (instr_rdata[15:13] == 3'b011);
     wire [7:0]  pio_out, pio_oe;
     wire        irq_pulse;
 
@@ -150,7 +151,7 @@ module tt_um_tbk9119_proto_emu (
         .rx_full      (rx_fifo_full),
         .rx_push      (core_rx_push),
         .crc_in       (crc_out[7:0]),
-        .stuff_stall  (stuff_stall),
+        .stuff_stall (out_stuff_active),
         .destuff_drop (destuff_drop),
         .tx_shift_en  (tx_shift_en),
         .tx_shift_bit (tx_shift_bit),
@@ -187,8 +188,7 @@ module tt_um_tbk9119_proto_emu (
         .ext_subop    (ext_subop),
         .ext_arg      (ext_arg),
         .tx_shift_en  (tx_shift_en),
-        .tx_stuff_ack (core_run && tick && stuff_stall),
-        .tx_bit       (tx_shift_bit),
+        .tx_stuff_ack (core_run && tick && out_stuff_active),        .tx_bit       (tx_shift_bit),
         .stuff_stall  (stuff_stall),
         .stuff_bit    (stuff_bit),
         .rx_sample_en (rx_shift_en),
@@ -201,8 +201,8 @@ module tt_um_tbk9119_proto_emu (
     reg [7:0] uio_out_mux;
     always @(*) begin
         uio_out_mux = pio_out;
-        if (stuff_stall)
-            uio_out_mux[out_base] = stuff_bit;
+        if (out_stuff_active) 
+        uio_out_mux[out_base] = stuff_bit;
     end
 
     assign uio_out = uio_out_mux;
