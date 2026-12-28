@@ -1,0 +1,14 @@
+[options]
+mode bmc
+depth 20
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal crc_engine.v crc_formal.sv
+prep -top crc_formal
+
+[files]
+../src/crc_engine.v
+crc_formal.sv
